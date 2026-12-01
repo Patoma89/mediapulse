@@ -74,7 +74,7 @@ export default function App() {
   const [section, setSection] = useState<NavSection>('converter');
   const [appInfo, setAppInfo] = useState<AppInfo>({
     name: 'MediaPulse',
-    version: '1.1.2',
+    version: '1.1.3',
     os: 'windows',
     arch: 'amd64',
     configPath: '',
@@ -123,6 +123,16 @@ export default function App() {
 
   const optionsRef = useRef(activeOptions);
   optionsRef.current = activeOptions;
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+
+  const updateActiveOptions = (next: ConvertOptions) => {
+    optionsRef.current = next;
+    setActiveOptions(next);
+    if (!queueRef.current.running && queueRef.current.pending > 0) {
+      ApplyOptionsToQueued(next as never);
+    }
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', config.theme);
@@ -227,7 +237,7 @@ export default function App() {
 
   const handleSelectPreset = (id: PresetID) => {
     const next = makeDefaultOptions(id, config.preferredEncoder, activeOptions.outputDir);
-    setActiveOptions(next);
+    updateActiveOptions(next);
   };
 
   const handlePickFiles = async () => {
@@ -472,12 +482,12 @@ export default function App() {
               presets={presets}
               queue={queue}
               activeOptions={activeOptions}
-              onChangeOptions={setActiveOptions}
+              onChangeOptions={updateActiveOptions}
               onSelectPreset={handleSelectPreset}
               onPickFiles={handlePickFiles}
               onPickOutputDir={async () => {
                 const dir = await PickOutputDir();
-                if (dir) setActiveOptions({ ...activeOptions, outputDir: dir });
+                if (dir) updateActiveOptions({ ...activeOptions, outputDir: dir });
               }}
               onApplyToAllQueued={() => ApplyOptionsToQueued(activeOptions as never)}
               onStartQueue={() => StartQueue()}

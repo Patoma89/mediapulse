@@ -1,4 +1,4 @@
-# MediaPulse v1.1.2
+# MediaPulse v1.1.3
 
 [![Release](https://img.shields.io/github/v/release/Patoma89/mediapulse?style=flat-square&color=8B5CF6)](https://github.com/Patoma89/mediapulse/releases/latest)
 [![CI](https://github.com/Patoma89/mediapulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Patoma89/mediapulse/actions/workflows/ci.yml)
@@ -12,13 +12,13 @@
 
 Conversor de video y audio ultrarrápido y **100% local-first** para **Windows 10 / 11 (x64)** de la familia **Patoma89** (mismo stack nativo Go + Wails v2 + React que [NetPulse](https://github.com/Patoma89/netpulse)). Diseñado para resolver en 1 clic los casos reales de uso diario sin lidiar con flags de FFmpeg: **Discord (10/25 MB)**, **WhatsApp**, **Smart TVs (remux MKV → MP4 en segundos)**, tamaño objetivo exacto, recorte rápido y extracción de audio.
 
-### Descarga Rápida (`v1.1.2`)
+### Descarga Rápida (`v1.1.3`)
 
 | Opción | Archivo / Comando | Descripción |
 | :--- | :--- | :--- |
-| **Instalador Windows** | [`MediaPulse-v1.1.2-Setup.exe`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-Setup.exe) | Instalador Inno Setup con FFmpeg incluido (usuario estándar, sin Admin). |
-| **Portable (.zip)** | [`MediaPulse-v1.1.2-win64-portable.zip`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-win64-portable.zip) | Carpeta portable lista para usar (`MediaPulse.exe` + `bin\ffmpeg.exe` + `LEEME.txt`). |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/SHA256SUMS.txt) | Huellas SHA-256 verificables en PowerShell. |
+| **Instalador Windows** | [`MediaPulse-v1.1.3-Setup.exe`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/MediaPulse-v1.1.3-Setup.exe) | Instalador Inno Setup con FFmpeg incluido (usuario estándar, sin Admin). |
+| **Portable (.zip)** | [`MediaPulse-v1.1.3-win64-portable.zip`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/MediaPulse-v1.1.3-win64-portable.zip) | Carpeta portable lista para usar (`MediaPulse.exe` + `bin\ffmpeg.exe` + `LEEME.txt`). |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/SHA256SUMS.txt) | Huellas SHA-256 verificables en PowerShell. |
 
 ---
 
@@ -69,6 +69,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
 ```
 
 Los artefactos finales se generan en `release/`:
-- `MediaPulse-v1.1.2-win64-portable.zip`
-- `MediaPulse-v1.1.2-Setup.exe`
+- `MediaPulse-v1.1.3-win64-portable.zip`
+- `MediaPulse-v1.1.3-Setup.exe`
 - `SHA256SUMS.txt`

@@ -13,7 +13,7 @@
   "info": {
     "companyName": "MediaPulse",
     "productName": "MediaPulse",
-    "productVersion": "1.1.2",
+    "productVersion": "1.1.3",
     "copyright": "Local-First Open Community Utility",
     "comments": "Local-First Video Converter with NVENC GPU Acceleration & Smart Presets"
   }

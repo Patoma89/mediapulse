@@ -609,7 +609,20 @@ function JobCard({
 
   const isAudioOnly = !info.hasVideo || job.options.presetId === 'audio_extract';
   const differsFromActive =
-    job.status === 'queued' && job.options.presetId !== activeOptions.presetId;
+    job.status === 'queued' &&
+    (job.options.presetId !== activeOptions.presetId ||
+      job.options.resolution !== activeOptions.resolution ||
+      job.options.targetSizeMb !== activeOptions.targetSizeMb ||
+      job.options.qualityCrf !== activeOptions.qualityCrf ||
+      job.options.fps !== activeOptions.fps ||
+      job.options.rotation !== activeOptions.rotation ||
+      job.options.mute !== activeOptions.mute ||
+      job.options.outputFormat !== activeOptions.outputFormat ||
+      job.options.videoCodec !== activeOptions.videoCodec ||
+      job.options.audioFormat !== activeOptions.audioFormat ||
+      job.options.trimStartSec !== activeOptions.trimStartSec ||
+      job.options.trimEndSec !== activeOptions.trimEndSec ||
+      job.options.outputDir !== activeOptions.outputDir);
 
   return (
     <div className="rounded-xl bg-[#090D16] border border-white/[0.08] p-3.5 space-y-2.5">
@@ -633,6 +646,11 @@ function JobCard({
               <span className="font-mono-telemetry text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-300 border border-white/[0.08]">
                 {plan.effectiveEncoder}
               </span>
+              {!isAudioOnly && job.options.resolution && job.options.resolution !== 'original' && (
+                <span className="font-mono-telemetry text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">
+                  {job.options.resolution}
+                </span>
+              )}
 
               {tv && (
                 <span
@@ -666,6 +684,11 @@ function JobCard({
               {info.hasAudio && <span>{info.audioCodec.toUpperCase()}</span>}
               {plan.videoBitrateKbps > 0 && (
                 <span className="text-violet-300">→ {plan.videoBitrateKbps} kbps</span>
+              )}
+              {status === 'queued' && plan.estimatedSizeMb > 0 && (
+                <span className="text-emerald-300">
+                  ~{formatBytes(plan.estimatedSizeMb * 1024 * 1024)}
+                </span>
               )}
             </div>
           </div>
