@@ -1,5 +1,5 @@
 PackageIdentifier: MediaPulse.MediaPulse
-PackageVersion: 1.1.1
+PackageVersion: 1.1.2
 InstallerType: inno
 Scope: user
 InstallModes:
@@ -9,7 +9,7 @@ InstallModes:
 UpgradeBehavior: install
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-Setup.exe
-    InstallerSha256: 195D31D9BF901232DAA5639161097A6B4FF40F837F1940E6DA84305461230178
+    InstallerUrl: https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-Setup.exe
+    InstallerSha256: C3C1720F5940432C973550B9A4A5647BA9788F58CF77808E8400BCC64D2F466F
 ManifestType: installer
 ManifestVersion: 1.6.0

@@ -1,12 +1,12 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Local-first video and audio converter for Windows x64 with bundled FFmpeg, NVENC/AMF/QSV GPU encoding, Discord/WhatsApp/Smart TV presets, quick trim, and audio extraction.",
   "homepage": "https://patoma89.github.io/mediapulse/",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-win64-portable.zip",
-      "hash": "bb5fcea334ceb3bb8614f7e28c1f4764e9ad629fc869fcc1955ccbcab72d809d"
+      "url": "https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-win64-portable.zip",
+      "hash": "b8f1c207345ba14ab79e40b0df7eba441b5529615759ac457f746f9c5c8c74eb"
     }
   },
   "bin": "MediaPulse.exe",
