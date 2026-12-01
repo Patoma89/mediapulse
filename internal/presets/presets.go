@@ -159,8 +159,8 @@ func Catalog() []PresetDefinition {
 			ID:            PresetTVSmart,
 			NameES:        "TV Smart (MKV → MP4)",
 			NameEN:        "Smart TV (MKV → MP4)",
-			DescES:        "Si el MKV ya es H.264 hace remux en ~2 segundos sin perder calidad. Si no, recodifica compatible.",
-			DescEN:        "Instant lossless remux in ~2s when MKV already contains H.264; transcodes only when needed.",
+			DescES:        "Si el MKV ya es H.264 hace remux en ~2s sin perder calidad. Si no (o si bajás a 720p), recodifica a H.264 Main@4.1 + AAC estéreo compatible incluso con TVs antiguas (2011+).",
+			DescEN:        "Instant lossless remux in ~2s when MKV already contains H.264; otherwise (or when downscaling to 720p) transcodes to H.264 Main@4.1 + AAC stereo compatible even with older TVs (2011+).",
 			Badge:         "Smart Remux",
 			DefaultFormat: "mp4",
 			Accent:        "cyan",
@@ -471,7 +471,7 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 		if tv.Mode == "audio_only" {
 			args := append([]string{}, commonIn...)
 			args = append(args, "-map", "0:v:0", "-c:v", "copy")
-			args = append(args, "-map", "0:a:0?", "-c:a", "aac", "-b:a", "192k", "-ac", "2")
+			args = append(args, "-map", "0:a:0?", "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-ar", "48000", "-sn", "-dn")
 			args = append(args, "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
 			plan.SingleArgs = args
 			plan.EffectiveEncoder = "copy + aac"
@@ -670,18 +670,10 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	if opts.PresetID == PresetWhatsApp {
 		crf = 24
 	} else if opts.PresetID == PresetTVSmart {
-		crf = 21
+		crf = 23
 	}
 
-	audioKbps := 192
-	if opts.PresetID == PresetWhatsApp {
-		audioKbps = 128
-	} else if opts.AudioBitrateKbps > 0 {
-		audioKbps = opts.AudioBitrateKbps
-	}
-	if opts.Mute || !info.HasAudio {
-		audioKbps = 0
-	}
+	audioKbps := resolveQualityAudioBitrate(info, opts, resOpt)
 	plan.AudioBitrateKbps = audioKbps
 
 	vf := buildVideoFilters(resOpt, opts.FPS, opts.Rotation)
@@ -709,7 +701,20 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	plan.EffectiveEncoder = encName
 	plan.EncoderBackend = backend
 
+	gpuQ := effectiveQualityValue(crf, backend, codecFamily)
+	capKbps := computeQualityBitrateCap(info, opts, resOpt, crf, codecFamily)
+	if capKbps > 0 {
+		plan.VideoBitrateKbps = capKbps
+	}
+
 	args := append([]string{}, commonIn...)
+	if (opts.PresetID == PresetTVSmart || opts.PresetID == PresetWhatsApp) && info.HasVideo {
+		args = append(args, "-map", "0:v:0")
+		if !opts.Mute && info.HasAudio {
+			args = append(args, "-map", "0:a:0?")
+		}
+		args = append(args, "-sn", "-dn")
+	}
 	if vf != "" {
 		args = append(args, "-vf", vf)
 	}
@@ -721,35 +726,72 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 			"-preset", "p5",
 			"-tune", "hq",
 			"-rc", "vbr",
-			"-cq", fmt.Sprintf("%d", crf),
+			"-cq", fmt.Sprintf("%d", gpuQ),
 			"-b:v", "0",
 			"-spatial-aq", "1",
 			"-temporal-aq", "1",
 			"-pix_fmt", "yuv420p",
 		)
+		if capKbps > 0 {
+			args = append(args,
+				"-maxrate", fmt.Sprintf("%dk", capKbps),
+				"-bufsize", fmt.Sprintf("%dk", capKbps*2),
+			)
+		}
 	case "amf":
-		args = append(args,
-			"-c:v", encName,
-			"-quality", "quality",
-			"-rc", "cqp",
-			"-qp_i", fmt.Sprintf("%d", crf),
-			"-qp_p", fmt.Sprintf("%d", crf+2),
-			"-pix_fmt", "yuv420p",
-		)
+		if capKbps > 0 {
+			avgKbps := int(math.Round(float64(capKbps) * 0.85))
+			args = append(args,
+				"-c:v", encName,
+				"-quality", "quality",
+				"-rc", "vbr_peak",
+				"-b:v", fmt.Sprintf("%dk", avgKbps),
+				"-maxrate", fmt.Sprintf("%dk", capKbps),
+				"-bufsize", fmt.Sprintf("%dk", capKbps*2),
+				"-pix_fmt", "yuv420p",
+			)
+		} else {
+			args = append(args,
+				"-c:v", encName,
+				"-quality", "quality",
+				"-rc", "cqp",
+				"-qp_i", fmt.Sprintf("%d", gpuQ),
+				"-qp_p", fmt.Sprintf("%d", gpuQ+2),
+				"-pix_fmt", "yuv420p",
+			)
+		}
 	case "qsv":
-		args = append(args,
-			"-c:v", encName,
-			"-preset", "medium",
-			"-global_quality", fmt.Sprintf("%d", crf),
-			"-pix_fmt", "yuv420p",
-		)
+		if capKbps > 0 {
+			avgKbps := int(math.Round(float64(capKbps) * 0.85))
+			args = append(args,
+				"-c:v", encName,
+				"-preset", "medium",
+				"-b:v", fmt.Sprintf("%dk", avgKbps),
+				"-maxrate", fmt.Sprintf("%dk", capKbps),
+				"-bufsize", fmt.Sprintf("%dk", capKbps*2),
+				"-pix_fmt", "yuv420p",
+			)
+		} else {
+			args = append(args,
+				"-c:v", encName,
+				"-preset", "medium",
+				"-global_quality", fmt.Sprintf("%d", gpuQ),
+				"-pix_fmt", "yuv420p",
+			)
+		}
 	default:
 		args = append(args,
 			"-c:v", encName,
 			"-preset", "medium",
-			"-crf", fmt.Sprintf("%d", crf),
+			"-crf", fmt.Sprintf("%d", gpuQ),
 			"-pix_fmt", "yuv420p",
 		)
+		if capKbps > 0 {
+			args = append(args,
+				"-maxrate", fmt.Sprintf("%dk", capKbps),
+				"-bufsize", fmt.Sprintf("%dk", capKbps*2),
+			)
+		}
 	}
 
 	if (opts.PresetID == PresetWhatsApp || opts.PresetID == PresetTVSmart) && codecFamily == "h264" {
@@ -765,11 +807,20 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	args = append(args, "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
 	plan.SingleArgs = args
 
-	if info.SizeBytes > 0 {
+	if capKbps > 0 && effDur > 0 {
+		plan.EstimatedSizeMB = (float64(capKbps)*0.88 + float64(audioKbps)) * effDur / 8.0 / 1024.0
+	} else if info.SizeBytes > 0 {
 		// Rough heuristic estimate for UI display only
 		ratio := 0.55
 		if opts.PresetID == PresetWhatsApp {
 			ratio = 0.45
+		}
+		dstW, dstH, _ := scaledDimensions(info.Width, info.Height, resOpt)
+		if info.Width > 0 && info.Height > 0 && dstW > 0 && dstH > 0 {
+			pxRatio := float64(dstW*dstH) / float64(info.Width*info.Height)
+			if pxRatio < 0.95 {
+				ratio *= math.Pow(pxRatio, 0.70)
+			}
 		}
 		plan.EstimatedSizeMB = (float64(info.SizeBytes) / (1024 * 1024)) * ratio * (effDur / math.Max(1, info.DurationSec))
 	}
@@ -802,11 +853,11 @@ func buildVideoFilters(resolution string, fps int, rotation int) string {
 
 	switch resolution {
 	case "1080p":
-		filters = append(filters, "scale=-2:min(ih\\,1080)")
+		filters = append(filters, "scale=min(iw\\,1920):min(ih\\,1080):force_original_aspect_ratio=decrease:force_divisible_by=2")
 	case "720p":
-		filters = append(filters, "scale=-2:min(ih\\,720)")
+		filters = append(filters, "scale=min(iw\\,1280):min(ih\\,720):force_original_aspect_ratio=decrease:force_divisible_by=2")
 	case "480p":
-		filters = append(filters, "scale=-2:min(ih\\,480)")
+		filters = append(filters, "scale=min(iw\\,854):min(ih\\,480):force_original_aspect_ratio=decrease:force_divisible_by=2")
 	default:
 		// Guarantee even dimensions required by yuv420p/H.264 encoders.
 		filters = append(filters, "scale=trunc(iw/2)*2:trunc(ih/2)*2")
@@ -823,7 +874,212 @@ func buildAudioArgs(info ffmpeg.MediaInfo, mute bool, bitrateKbps int) []string 
 	if mute || !info.HasAudio || bitrateKbps <= 0 {
 		return []string{"-an"}
 	}
-	return []string{"-c:a", "aac", "-b:a", fmt.Sprintf("%dk", bitrateKbps), "-ac", "2"}
+	return []string{"-c:a", "aac", "-b:a", fmt.Sprintf("%dk", bitrateKbps), "-ac", "2", "-ar", "48000"}
+}
+
+func scaledDimensions(srcW, srcH int, resolution string) (int, int, int) {
+	var boxMaxW, boxMaxH int
+	switch resolution {
+	case "1080p":
+		boxMaxW, boxMaxH = 1920, 1080
+	case "720p":
+		boxMaxW, boxMaxH = 1280, 720
+	case "480p":
+		boxMaxW, boxMaxH = 854, 480
+	default:
+		return srcW, srcH, srcH
+	}
+	if srcW <= 0 || srcH <= 0 {
+		return boxMaxW, boxMaxH, boxMaxH
+	}
+	scale := math.Min(1.0, math.Min(float64(boxMaxW)/float64(srcW), float64(boxMaxH)/float64(srcH)))
+	dstW := int(math.Floor(float64(srcW)*scale/2.0)) * 2
+	if dstW < 2 {
+		dstW = 2
+	}
+	dstH := int(math.Floor(float64(srcH)*scale/2.0)) * 2
+	if dstH < 2 {
+		dstH = 2
+	}
+	return dstW, dstH, boxMaxH
+}
+
+func effectiveQualityValue(crf int, backend string, codecFamily string) int {
+	clamp := func(v, minV, maxV int) int {
+		if v < minV {
+			return minV
+		}
+		if v > maxV {
+			return maxV
+		}
+		return v
+	}
+	offset := 0
+	switch backend {
+	case "nvenc", "amf":
+		offset = 4
+		if codecFamily == "hevc" {
+			offset = 5
+		}
+		return clamp(crf+offset, 18, 38)
+	case "qsv":
+		offset = 3
+		if codecFamily == "hevc" {
+			offset = 4
+		}
+		return clamp(crf+offset, 18, 38)
+	case "cpu":
+		if codecFamily == "hevc" {
+			return clamp(crf+3, 18, 36)
+		}
+		return clamp(crf, 16, 36)
+	default:
+		return clamp(crf, 16, 36)
+	}
+}
+
+func resolveQualityAudioBitrate(info ffmpeg.MediaInfo, opts ConvertOptions, resOpt string) int {
+	if opts.Mute || !info.HasAudio {
+		return 0
+	}
+	if opts.AudioBitrateKbps > 0 {
+		return opts.AudioBitrateKbps
+	}
+	target := 192
+	if opts.PresetID == PresetWhatsApp || resOpt == "720p" || resOpt == "480p" {
+		target = 128
+	}
+	if info.AudioBitrateKbps >= 64 && info.AudioChannels > 0 && info.AudioChannels <= 2 && info.AudioBitrateKbps < target {
+		target = info.AudioBitrateKbps
+	}
+	return target
+}
+
+func computeQualityBitrateCap(info ffmpeg.MediaInfo, opts ConvertOptions, resOpt string, crf int, codecFamily string) int {
+	if opts.PresetID == PresetCustom && crf < 20 {
+		return 0
+	}
+
+	srcTotal := info.BitrateKbps
+	if srcTotal <= 0 && info.SizeBytes > 0 && info.DurationSec > 0 {
+		srcTotal = int(math.Round(float64(info.SizeBytes) * 8.0 / info.DurationSec / 1000.0))
+	}
+	srcAudio := 0
+	if info.HasAudio {
+		srcAudio = info.AudioBitrateKbps
+		if srcAudio <= 0 {
+			srcAudio = 128
+		}
+	}
+	srcVideo := 0
+	if srcTotal > 0 {
+		srcVideo = srcTotal - srcAudio
+		if srcVideo < 200 {
+			srcVideo = int(math.Max(200, float64(srcTotal)*0.8))
+		}
+	}
+
+	dstW, dstH, boxMaxH := scaledDimensions(info.Width, info.Height, resOpt)
+	pixelRatio := 1.0
+	if info.Width > 0 && info.Height > 0 && dstW > 0 && dstH > 0 {
+		pixelRatio = float64(dstW*dstH) / float64(info.Width*info.Height)
+	}
+	isDownscale := pixelRatio < 0.95 || (info.Height == 0 && (resOpt == "720p" || resOpt == "480p"))
+
+	if opts.PresetID == PresetCustom && !isDownscale {
+		return 0
+	}
+
+	tierH := dstH
+	if tierH <= 0 {
+		tierH = boxMaxH
+	}
+
+	var resCeiling, resFloor int
+	switch {
+	case tierH > 0 && tierH <= 480:
+		resCeiling = 1600
+		resFloor = 450
+	case tierH > 0 && tierH <= 720:
+		resCeiling = 3200
+		if opts.PresetID == PresetWhatsApp {
+			resCeiling = 2400
+		}
+		resFloor = 800
+	case tierH > 0 && tierH <= 1080:
+		resCeiling = 6500
+		if opts.PresetID == PresetWhatsApp {
+			resCeiling = 4500
+		}
+		resFloor = 1400
+	default:
+		resCeiling = 14000
+		if opts.PresetID == PresetTVSmart {
+			resCeiling = 8000
+		} else if opts.PresetID == PresetWhatsApp {
+			resCeiling = 4500
+		}
+		resFloor = 2200
+	}
+
+	if opts.PresetID == PresetCustom || opts.PresetID == PresetCompressHQ {
+		if crf > 23 {
+			resCeiling = int(math.Round(float64(resCeiling) * math.Pow(0.92, float64(crf-23))))
+		} else if crf < 23 {
+			resCeiling = int(math.Round(float64(resCeiling) * math.Pow(1.08, float64(23-crf))))
+		}
+	}
+
+	srcCap := 0
+	if srcVideo > 0 {
+		factor := math.Pow(pixelRatio, 0.70)
+		if opts.FPS > 0 && info.FPS > float64(opts.FPS)*1.1 {
+			factor *= math.Pow(float64(opts.FPS)/info.FPS, 0.55)
+		}
+		srcIsModern := info.VideoCodec == "hevc" || info.VideoCodec == "vp9" || info.VideoCodec == "av1"
+		if isDownscale {
+			if srcIsModern && codecFamily == "h264" {
+				factor = math.Min(0.80, factor*1.25)
+			} else if !srcIsModern && codecFamily == "hevc" {
+				factor *= 0.80
+			}
+			factor = math.Min(0.85, factor)
+		} else {
+			switch opts.PresetID {
+			case PresetCompressHQ:
+				factor = 0.80
+				if codecFamily == "hevc" {
+					factor = 0.65
+				}
+			case PresetWhatsApp:
+				factor = 0.75
+			case PresetTVSmart:
+				if srcIsModern && codecFamily == "h264" {
+					factor = 1.15
+				} else {
+					factor = 0.95
+				}
+			}
+		}
+
+		srcCap = int(math.Round(float64(srcVideo) * factor))
+		if srcCap < resFloor {
+			if isDownscale && srcVideo > 400 {
+				srcCap = int(math.Min(float64(resFloor), math.Round(float64(srcVideo)*0.85)))
+			} else {
+				srcCap = int(math.Min(float64(resFloor), float64(srcVideo)))
+			}
+		}
+		if srcCap < 350 {
+			srcCap = 350
+		}
+	}
+
+	capKbps := resCeiling
+	if srcCap > 0 && srcCap < capKbps {
+		capKbps = srcCap
+	}
+	return capKbps
 }
 
 func selectEncoder(mode string, codecFamily string, hw ffmpeg.HardwareInfo) (string, string) {

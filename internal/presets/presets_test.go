@@ -181,3 +181,84 @@ func TestBuildOutputPathDeduplication(t *testing.T) {
 		t.Fatalf("expected video_tv_2.mp4, got %s", filepath.Base(p2))
 	}
 }
+
+func TestDownscale720pReducesBitrateAndKeeps2011TVCompat(t *testing.T) {
+	// 1. 1080p H.264 5000 kbps with TV Smart + 720p on NVENC
+	src1080 := ffmpeg.MediaInfo{
+		Path:             `C:\movies\movie.mkv`,
+		FileName:         "movie.mkv",
+		SizeBytes:        3000 * 1024 * 1024,
+		DurationSec:      4800,
+		BitrateKbps:      5192,
+		HasVideo:         true,
+		VideoCodec:       "h264",
+		PixelFormat:      "yuv420p",
+		Width:            1920,
+		Height:           1080,
+		FPS:              24,
+		HasAudio:         true,
+		AudioCodec:       "ac3",
+		AudioChannels:    6,
+		AudioBitrateKbps: 192,
+	}
+	tv720 := DefaultOptions(PresetTVSmart)
+	tv720.Resolution = "720p"
+
+	plan := BuildPlan(src1080, tv720, sampleHW(true), `C:\movies\movie_tv.mp4`, "")
+	joined := strings.Join(plan.SingleArgs, " ")
+
+	if !strings.Contains(joined, "-cq 27") {
+		t.Fatalf("expected calibrated NVENC -cq 27 for TV Smart, got args: %s", joined)
+	}
+	if !strings.Contains(joined, "-maxrate") || !strings.Contains(joined, "-bufsize") {
+		t.Fatalf("expected -maxrate and -bufsize cap on 720p NVENC, got args: %s", joined)
+	}
+	if plan.VideoBitrateKbps <= 0 || plan.VideoBitrateKbps > 3200 {
+		t.Fatalf("expected 720p video bitrate cap in (0, 3200], got %d", plan.VideoBitrateKbps)
+	}
+	expectedScale := `scale=min(iw\,1280):min(ih\,720):force_original_aspect_ratio=decrease:force_divisible_by=2`
+	if !strings.Contains(joined, expectedScale) {
+		t.Fatalf("expected bounding-box 720p scale filter %q in args: %s", expectedScale, joined)
+	}
+	for _, flag := range []string{"-profile:v main", "-level:v 4.1", "-pix_fmt yuv420p", "-c:a aac", "-ac 2", "-ar 48000", "-sn", "-dn", "+faststart"} {
+		if !strings.Contains(joined, flag) {
+			t.Fatalf("missing 2011 TV compatibility flag %q in args: %s", flag, joined)
+		}
+	}
+
+	// 2. 1080p HEVC already-compressed (2000 kbps) with TV Smart + 720p -> still smaller than original
+	srcHEVC := src1080
+	srcHEVC.VideoCodec = "hevc"
+	srcHEVC.BitrateKbps = 2000
+	srcHEVC.AudioBitrateKbps = 128
+	srcHEVC.AudioChannels = 2
+	planHEVC := BuildPlan(srcHEVC, tv720, sampleHW(true), `C:\movies\movie_tv.mp4`, "")
+	if planHEVC.VideoBitrateKbps <= 0 || planHEVC.VideoBitrateKbps >= 2000 {
+		t.Fatalf("expected 720p cap below 2000 kbps for already-compressed 1080p HEVC, got %d", planHEVC.VideoBitrateKbps)
+	}
+
+	// 3. 2.39:1 cinema 1920x800 with 720p -> scales down to 1280x532 (not 1728x720)
+	dstW, dstH, _ := scaledDimensions(1920, 800, "720p")
+	if dstW != 1280 || dstH != 532 {
+		t.Fatalf("expected 1920x800 -> 1280x532 under 720p box, got %dx%d", dstW, dstH)
+	}
+
+	// 4. Audio anti-bloat: 96k stereo source stays at 96k instead of inflating to 128k/192k
+	srcLowAudio := src1080
+	srcLowAudio.AudioCodec = "aac"
+	srcLowAudio.AudioChannels = 2
+	srcLowAudio.AudioBitrateKbps = 96
+	planLowAudio := BuildPlan(srcLowAudio, tv720, sampleHW(true), `C:\movies\movie_tv.mp4`, "")
+	if planLowAudio.AudioBitrateKbps != 96 {
+		t.Fatalf("expected audio bitrate capped at source 96 kbps, got %d", planLowAudio.AudioBitrateKbps)
+	}
+
+	// 5. Custom CRF 18 at original resolution stays uncapped
+	customHigh := DefaultOptions(PresetCustom)
+	customHigh.QualityCRF = 18
+	customHigh.Resolution = "original"
+	planCustom := BuildPlan(src1080, customHigh, sampleHW(true), `C:\movies\movie_converted.mp4`, "")
+	if planCustom.VideoBitrateKbps != 0 {
+		t.Fatalf("expected uncapped VideoBitrateKbps=0 for Custom CRF 18 original res, got %d", planCustom.VideoBitrateKbps)
+	}
+}

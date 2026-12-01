@@ -380,7 +380,7 @@
       <a href="#top" class="brand">
         <img src="./appicon.png" alt="MediaPulse Logo" />
         <span>MediaPulse</span>
-        <span id="nav-version" class="pill mono">v1.1.0</span>
+        <span id="nav-version" class="pill mono">v1.1.1</span>
       </a>
       <div class="nav-actions">
         <a href="#features" class="btn btn-ghost" data-i18n="nav_features">Presets &amp; Motor</a>
@@ -406,11 +406,11 @@
       </p>
 
       <div class="cta-row">
-        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.0/MediaPulse-v1.1.0-Setup.exe" class="btn btn-primary">
+        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-Setup.exe" class="btn btn-primary">
           <span data-i18n="cta_installer">Descargar Instalador Windows (.exe)</span>
           <span id="setup-size" class="mono" style="opacity:.9">· 60.3 MB</span>
         </a>
-        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.0/MediaPulse-v1.1.0-win64-portable.zip" class="btn btn-secondary">
+        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-win64-portable.zip" class="btn btn-secondary">
           <span data-i18n="cta_portable">Portable ZIP (con FFmpeg)</span>
           <span id="zip-size" class="mono" style="opacity:.9">· 81.8 MB</span>
         </a>
@@ -420,8 +420,8 @@
       </div>
 
       <div class="meta-row mono">
-        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.0</strong></span>
-        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.1</strong></span>
+        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
         <span data-i18n="family_label">Familia Patoma89 · Go + Wails v2</span>
       </div>
 
@@ -460,7 +460,7 @@
         </article>
         <article class="card">
           <h3><span class="tag">MKV → MP4</span> <span data-i18n="f3_t">TV Smart (Remux Inteligente)</span></h3>
-          <p data-i18n="f3_d">Si el MKV ya tiene H.264 8-bit y audio compatible, copia los streams en 2 segundos sin perder calidad. Si solo falla el audio (DTS/AC3), convierte solo el audio a AAC.</p>
+          <p data-i18n="f3_d">Si el MKV ya tiene H.264 8-bit y audio compatible, copia los streams en 2 segundos sin perder calidad. Si recodificás o bajás a 720p, genera H.264 Main@4.1 + AAC estéreo 48 kHz compatible incluso con TVs de 2011 sin Android TV y reduciendo el peso real.</p>
         </article>
         <article class="card">
           <h3><span class="tag">RTX / GPU</span> <span data-i18n="f4_t">Aceleración Hardware + Fallback</span></h3>
@@ -484,7 +484,7 @@
           MediaPulse es 100% open-source, se compila con CGO_ENABLED=0 sin compresión UPX y corre totalmente offline. Al ser un proyecto comunitario gratuito sin certificado comercial EV, Windows SmartScreen puede pedir confirmación la primera vez ("Más información" → "Ejecutar de todas formas").
         </p>
         <div class="code-line mono">
-          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.0-Setup.exe -Algorithm SHA256</span>
+          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.1-Setup.exe -Algorithm SHA256</span>
           <button id="copy-hash-cmd" type="button" class="btn" style="padding:6px 12px;font-size:12px" data-i18n="copy_btn">Copiar</button>
         </div>
       </div>
@@ -497,8 +497,18 @@
       <div style="display:grid;gap:14px">
         <div class="changelog-item" style="border-color:rgba(139,92,246,0.45)">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong class="mono">v1.1.0 · Open With, Opt-In FFmpeg &amp; Updates</strong>
+            <strong class="mono">v1.1.1 · Smart 720p Compression &amp; 2011+ TV Compatibility</strong>
             <span class="pill pill-green mono" data-i18n="cl_cur">ACTUAL</span>
+          </div>
+          <ul>
+            <li data-i18n="cl_111_1">Reducción real de peso al bajar a 720p/480p: calibración de calidad GPU (NVENC/AMF/QSV), techo inteligente de bitrate según el origen y escalado por caja (películas 2.39:1 1920×800 pasan a 1280×532).</li>
+            <li data-i18n="cl_111_2">Compatibilidad reforzada en TV Smart para TVs antiguas sin Android TV (2011+): H.264 8-bit Main@4.1, audio AAC-LC estéreo 48 kHz sin inflado de bitrate y limpieza de subtítulos/carátulas (-sn -dn).</li>
+            <li data-i18n="cl_111_3">Estimación de peso más precisa en la cola y nuevas pruebas unitarias para downscale 720p y compatibilidad TV.</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong class="mono">v1.1.0 · Open With, Opt-In FFmpeg &amp; Updates</strong>
           </div>
           <ul>
             <li data-i18n="cl_11_1">Soporte CLI / "Abrir con MediaPulse" al iniciar o en segunda instancia, más opción de menú contextual en el instalador Windows (HKCU, sin Admin).</li>
@@ -553,7 +563,7 @@
         f2_t: 'WhatsApp Infalible',
         f2_d: 'Fuerza MP4 + H.264 Main + perfil de color yuv420p + audio AAC + moov atom al inicio (+faststart) para evitar videos en negro o rechazos al enviar.',
         f3_t: 'TV Smart (Remux Inteligente)',
-        f3_d: 'Si el MKV ya tiene H.264 8-bit y audio compatible, copia los streams en 2 segundos sin perder calidad. Si solo falla el audio (DTS/AC3), convierte solo el audio a AAC.',
+        f3_d: 'Si el MKV ya tiene H.264 8-bit y audio compatible, copia los streams en 2 segundos sin perder calidad. Si recodificás o bajás a 720p, genera H.264 Main@4.1 + AAC estéreo 48 kHz compatible incluso con TVs de 2011 sin Android TV y reduciendo el peso real.',
         f4_t: 'Aceleración Hardware + Fallback',
         f4_d: 'Prueba en vivo h264_nvenc / hevc_nvenc (NVIDIA), AMF (AMD) y QSV (Intel). Si tu GPU no soporta un códec o perfil, cae automáticamente a CPU (libx264/libx265) sin abortar la cola.',
         f5_t: 'Recorte, Rotar, Mute & Audio',
@@ -566,6 +576,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Historial completo de versiones públicas.',
         cl_cur: 'ACTUAL',
+        cl_111_1: 'Reducción real de peso al bajar a 720p/480p: calibración de calidad GPU (NVENC/AMF/QSV), techo inteligente de bitrate según el origen y escalado por caja (películas 2.39:1 1920×800 pasan a 1280×532).',
+        cl_111_2: 'Compatibilidad reforzada en TV Smart para TVs antiguas sin Android TV (2011+): H.264 8-bit Main@4.1, audio AAC-LC estéreo 48 kHz sin inflado de bitrate y limpieza de subtítulos/carátulas (-sn -dn).',
+        cl_111_3: 'Estimación de peso más precisa en la cola y nuevas pruebas unitarias para downscale 720p y compatibilidad TV.',
         cl_11_1: 'Soporte CLI / "Abrir con MediaPulse" al iniciar o en segunda instancia, más opción de menú contextual en el instalador Windows (HKCU, sin Admin).',
         cl_11_2: 'Botón opt-in "Descargar FFmpeg" en el aviso de FFmpeg Faltante (descarga oficial con progreso y cancelación a %LOCALAPPDATA%\\MediaPulse\\bin si copiaste solo MediaPulse.exe).',
         cl_11_3: 'Buscador manual de actualizaciones en Motor & Ajustes que consulta GitHub /releases/latest solo al hacer clic, manteniendo 0% telemetría.',
@@ -599,7 +612,7 @@
         f2_t: 'Glitch-Free WhatsApp',
         f2_d: 'Forces MP4 + H.264 Main + yuv420p pixel format + AAC audio + moov atom faststart to avoid black screens or send errors.',
         f3_t: 'Smart TV (Intelligent Remux)',
-        f3_d: 'If an MKV already holds 8-bit H.264 and compatible audio, remuxes in ~2 seconds with zero quality loss. Transcodes audio only when DTS/AC3 needs AAC.',
+        f3_d: 'If an MKV already holds 8-bit H.264 and compatible audio, remuxes in ~2 seconds with zero quality loss. When transcoding or downscaling to 720p, outputs H.264 Main@4.1 + stereo 48 kHz AAC compatible even with 2011 non-Android TVs while reducing real file size.',
         f4_t: 'Hardware Acceleration + Fallback',
         f4_d: 'Live-probes h264_nvenc / hevc_nvenc (NVIDIA), AMF (AMD), and QSV (Intel). Automatically falls back to CPU (libx264/libx265) if a GPU pass fails.',
         f5_t: 'Trim, Rotate, Mute & Audio',
@@ -612,6 +625,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Public release history.',
         cl_cur: 'CURRENT',
+        cl_111_1: 'Real file-size reduction when downscaling to 720p/480p: calibrated GPU CQ/QP scales (NVENC/AMF/QSV), source-aware bitrate caps, and bounding-box scaling (2.39:1 1920×800 movies scale to 1280×532).',
+        cl_111_2: 'Hardened Smart TV compatibility for older non-Android TVs (2011+): 8-bit H.264 Main@4.1, stereo 48 kHz AAC-LC audio with anti-bloat cap, and subtitle/attachment stripping (-sn -dn).',
+        cl_111_3: 'More accurate output size estimates in the queue and new unit tests covering 720p downscale and legacy TV compatibility.',
         cl_11_1: 'CLI / "Open with MediaPulse" support on launch and second instance, plus an optional Windows Explorer context menu task in the installer (HKCU, no Admin required).',
         cl_11_2: 'Opt-in "Download FFmpeg" button in the FFmpeg Missing banner (official download with live progress and cancel to %LOCALAPPDATA%\\MediaPulse\\bin if MediaPulse.exe was copied standalone).',
         cl_11_3: 'Manual opt-in update checker in Engine & Settings that queries GitHub /releases/latest only on click, keeping 0% telemetry.',
