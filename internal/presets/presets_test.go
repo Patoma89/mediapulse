@@ -207,8 +207,8 @@ func TestDownscale720pReducesBitrateAndKeeps2011TVCompat(t *testing.T) {
 	plan := BuildPlan(src1080, tv720, sampleHW(true), `C:\movies\movie_tv.mp4`, "")
 	joined := strings.Join(plan.SingleArgs, " ")
 
-	if !strings.Contains(joined, "-cq 27") {
-		t.Fatalf("expected calibrated NVENC -cq 27 for TV Smart, got args: %s", joined)
+	if !strings.Contains(joined, "-cq 23") {
+		t.Fatalf("expected calibrated NVENC -cq 23 for TV Smart, got args: %s", joined)
 	}
 	if !strings.Contains(joined, "-maxrate") || !strings.Contains(joined, "-bufsize") {
 		t.Fatalf("expected -maxrate and -bufsize cap on 720p NVENC, got args: %s", joined)
@@ -260,5 +260,44 @@ func TestDownscale720pReducesBitrateAndKeeps2011TVCompat(t *testing.T) {
 	planCustom := BuildPlan(src1080, customHigh, sampleHW(true), `C:\movies\movie_converted.mp4`, "")
 	if planCustom.VideoBitrateKbps != 0 {
 		t.Fatalf("expected uncapped VideoBitrateKbps=0 for Custom CRF 18 original res, got %d", planCustom.VideoBitrateKbps)
+	}
+}
+
+func TestTargetSizeMovieKeeps128kAudioAnd2011TVCompat(t *testing.T) {
+	movie := ffmpeg.MediaInfo{
+		Path:             `C:\movies\film.mkv`,
+		FileName:         "film.mkv",
+		SizeBytes:        3000 * 1024 * 1024,
+		DurationSec:      7200,
+		BitrateKbps:      3400,
+		HasVideo:         true,
+		VideoCodec:       "h264",
+		PixelFormat:      "yuv420p",
+		Width:            1920,
+		Height:           1080,
+		FPS:              24,
+		HasAudio:         true,
+		AudioCodec:       "dts",
+		AudioChannels:    6,
+		AudioBitrateKbps: 768,
+	}
+
+	opts := DefaultOptions(PresetTargetSize)
+	opts.TargetSizeMB = 1500
+	opts.Resolution = "720p"
+
+	plan := BuildPlan(movie, opts, sampleHW(true), `C:\movies\film_1500mb.mp4`, "")
+	if plan.AudioBitrateKbps != 128 {
+		t.Fatalf("expected 128 kbps audio for 1500 MB movie, got %d", plan.AudioBitrateKbps)
+	}
+	if plan.VideoBitrateKbps < 1400 || plan.VideoBitrateKbps > 1700 {
+		t.Fatalf("expected video bitrate in [1400, 1700], got %d", plan.VideoBitrateKbps)
+	}
+
+	joined := strings.Join(plan.SingleArgs, " ")
+	for _, flag := range []string{"-profile:v main", "-level:v 4.1", "-ar 48000", "-sn", "-dn", "+faststart", "-multipass fullres"} {
+		if !strings.Contains(joined, flag) {
+			t.Fatalf("missing expected Target Size movie flag %q in args: %s", flag, joined)
+		}
 	}
 }

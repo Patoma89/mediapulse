@@ -1,6 +1,6 @@
 #define MyAppName "MediaPulse"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.1"
+  #define MyAppVersion "1.1.2"
 #endif
 #define MyAppPublisher "Patoma89 Community"
 #define MyAppExeName "MediaPulse.exe"

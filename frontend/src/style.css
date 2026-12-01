@@ -132,3 +132,43 @@ html[data-theme="light"] .text-rose-200,
 html[data-theme="light"] .text-rose-300 {
   color: #BE123C !important;
 }
+
+html[data-theme="light"] .text-cyan-100 {
+  color: #155E75 !important;
+}
+
+html[data-theme="light"] .text-violet-100 {
+  color: #4C1D95 !important;
+}
+
+html[data-theme="light"] .text-emerald-100 {
+  color: #065F46 !important;
+}
+
+html[data-theme="light"] .text-amber-100 {
+  color: #92400E !important;
+}
+
+html[data-theme="light"] .text-rose-100 {
+  color: #9F1239 !important;
+}
+
+html[data-theme="light"] [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] [class*="bg-white/"] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html[data-theme="light"] [class*="bg-white/"]:hover {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] [class*="bg-black/"] {
+  background-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] [class*="divide-white/"] > :not(:first-child) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}

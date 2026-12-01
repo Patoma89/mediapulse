@@ -288,11 +288,11 @@ func CalculateTargetBitrate(durationSec float64, targetMB float64, mute bool) Bi
 	audioKbps := 0
 	if !mute {
 		switch {
-		case durationSec <= 90:
+		case totalKbps >= 900:
 			audioKbps = 128
-		case durationSec <= 180:
+		case totalKbps >= 500:
 			audioKbps = 96
-		case durationSec <= 360:
+		case totalKbps >= 260:
 			audioKbps = 64
 		default:
 			audioKbps = 48
@@ -553,6 +553,13 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 
 		if backend == "nvenc" {
 			args := append([]string{}, commonIn...)
+			if info.HasVideo {
+				args = append(args, "-map", "0:v:0")
+				if !opts.Mute && info.HasAudio {
+					args = append(args, "-map", "0:a:0?")
+				}
+				args = append(args, "-sn", "-dn")
+			}
 			if vf != "" {
 				args = append(args, "-vf", vf)
 			}
@@ -569,6 +576,9 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 				"-bufsize", fmt.Sprintf("%dk", bufSize),
 				"-pix_fmt", "yuv420p",
 			)
+			if codecFamily == "h264" {
+				args = append(args, "-profile:v", "main", "-level:v", "4.1")
+			}
 			args = append(args, audioArgs...)
 			args = append(args, "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
 			plan.SingleArgs = args
@@ -587,6 +597,9 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 			}
 
 			p1 := append([]string{}, commonIn...)
+			if info.HasVideo {
+				p1 = append(p1, "-map", "0:v:0", "-sn", "-dn")
+			}
 			if vf != "" {
 				p1 = append(p1, "-vf", vf)
 			}
@@ -597,6 +610,11 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 				"-pass", "1",
 				"-passlogfile", passLogPrefix,
 				"-pix_fmt", "yuv420p",
+			)
+			if codecFamily == "h264" {
+				p1 = append(p1, "-profile:v", "main", "-level:v", "4.1")
+			}
+			p1 = append(p1,
 				"-an",
 				"-f", "mp4",
 				"-progress", "pipe:1", "-nostats", "-loglevel", "warning",
@@ -604,6 +622,13 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 			)
 
 			p2 := append([]string{}, commonIn...)
+			if info.HasVideo {
+				p2 = append(p2, "-map", "0:v:0")
+				if !opts.Mute && info.HasAudio {
+					p2 = append(p2, "-map", "0:a:0?")
+				}
+				p2 = append(p2, "-sn", "-dn")
+			}
 			if vf != "" {
 				p2 = append(p2, "-vf", vf)
 			}
@@ -617,6 +642,9 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 				"-passlogfile", passLogPrefix,
 				"-pix_fmt", "yuv420p",
 			)
+			if codecFamily == "h264" {
+				p2 = append(p2, "-profile:v", "main", "-level:v", "4.1")
+			}
 			p2 = append(p2, audioArgs...)
 			p2 = append(p2, "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
 
@@ -627,6 +655,13 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 
 		// AMF / QSV single-pass CBR/VBR
 		args := append([]string{}, commonIn...)
+		if info.HasVideo {
+			args = append(args, "-map", "0:v:0")
+			if !opts.Mute && info.HasAudio {
+				args = append(args, "-map", "0:a:0?")
+			}
+			args = append(args, "-sn", "-dn")
+		}
 		if vf != "" {
 			args = append(args, "-vf", vf)
 		}
@@ -670,7 +705,7 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	if opts.PresetID == PresetWhatsApp {
 		crf = 24
 	} else if opts.PresetID == PresetTVSmart {
-		crf = 23
+		crf = 22
 	}
 
 	audioKbps := resolveQualityAudioBitrate(info, opts, resOpt)
@@ -708,7 +743,7 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	}
 
 	args := append([]string{}, commonIn...)
-	if (opts.PresetID == PresetTVSmart || opts.PresetID == PresetWhatsApp) && info.HasVideo {
+	if (opts.PresetID == PresetTVSmart || opts.PresetID == PresetWhatsApp || ext == "mp4" || ext == "mov") && info.HasVideo {
 		args = append(args, "-map", "0:v:0")
 		if !opts.Mute && info.HasAudio {
 			args = append(args, "-map", "0:a:0?")
@@ -916,21 +951,27 @@ func effectiveQualityValue(crf int, backend string, codecFamily string) int {
 	}
 	offset := 0
 	switch backend {
-	case "nvenc", "amf":
-		offset = 4
+	case "nvenc":
+		offset = 1
 		if codecFamily == "hevc" {
-			offset = 5
+			offset = 2
 		}
-		return clamp(crf+offset, 18, 38)
+		return clamp(crf+offset, 18, 36)
+	case "amf":
+		offset = 2
+		if codecFamily == "hevc" {
+			offset = 3
+		}
+		return clamp(crf+offset, 18, 36)
 	case "qsv":
-		offset = 3
+		offset = 1
 		if codecFamily == "hevc" {
-			offset = 4
+			offset = 2
 		}
-		return clamp(crf+offset, 18, 38)
+		return clamp(crf+offset, 18, 36)
 	case "cpu":
 		if codecFamily == "hevc" {
-			return clamp(crf+3, 18, 36)
+			return clamp(crf+2, 18, 36)
 		}
 		return clamp(crf, 16, 36)
 	default:

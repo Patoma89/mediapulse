@@ -380,7 +380,7 @@
       <a href="#top" class="brand">
         <img src="./appicon.png" alt="MediaPulse Logo" />
         <span>MediaPulse</span>
-        <span id="nav-version" class="pill mono">v1.1.1</span>
+        <span id="nav-version" class="pill mono">v1.1.2</span>
       </a>
       <div class="nav-actions">
         <a href="#features" class="btn btn-ghost" data-i18n="nav_features">Presets &amp; Motor</a>
@@ -406,11 +406,11 @@
       </p>
 
       <div class="cta-row">
-        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-Setup.exe" class="btn btn-primary">
+        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-Setup.exe" class="btn btn-primary">
           <span data-i18n="cta_installer">Descargar Instalador Windows (.exe)</span>
           <span id="setup-size" class="mono" style="opacity:.9">· 60.1 MB</span>
         </a>
-        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-win64-portable.zip" class="btn btn-secondary">
+        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-win64-portable.zip" class="btn btn-secondary">
           <span data-i18n="cta_portable">Portable ZIP (con FFmpeg)</span>
           <span id="zip-size" class="mono" style="opacity:.9">· 83.9 MB</span>
         </a>
@@ -420,8 +420,8 @@
       </div>
 
       <div class="meta-row mono">
-        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.1</strong></span>
-        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.2</strong></span>
+        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
         <span data-i18n="family_label">Familia Patoma89 · Go + Wails v2</span>
       </div>
 
@@ -484,7 +484,7 @@
           MediaPulse es 100% open-source, se compila con CGO_ENABLED=0 sin compresión UPX y corre totalmente offline. Al ser un proyecto comunitario gratuito sin certificado comercial EV, Windows SmartScreen puede pedir confirmación la primera vez ("Más información" → "Ejecutar de todas formas").
         </p>
         <div class="code-line mono">
-          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.1-Setup.exe -Algorithm SHA256</span>
+          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.2-Setup.exe -Algorithm SHA256</span>
           <button id="copy-hash-cmd" type="button" class="btn" style="padding:6px 12px;font-size:12px" data-i18n="copy_btn">Copiar</button>
         </div>
       </div>
@@ -497,8 +497,18 @@
       <div style="display:grid;gap:14px">
         <div class="changelog-item" style="border-color:rgba(139,92,246,0.45)">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong class="mono">v1.1.1 · Smart 720p Compression &amp; 2011+ TV Compatibility</strong>
+            <strong class="mono">v1.1.2 · Balanced 720p NVENC, Target Size Movies &amp; Light Theme Fix</strong>
             <span class="pill pill-green mono" data-i18n="cl_cur">ACTUAL</span>
+          </div>
+          <ul>
+            <li data-i18n="cl_112_1">Calibración fina de NVENC/AMF/QSV en TV Smart y 720p: evita sobre-compresión (ej. caer a ~500 MB) logrando un equilibrio ideal de calidad y tamaño (~1.3–1.8 GB desde 3 GB).</li>
+            <li data-i18n="cl_112_2">Tamaño Exacto mejorado para películas largas y TVs 2011+: audio AAC estéreo 128k 48 kHz según presupuesto total (en lugar de bajar a 48k), perfil H.264 Main@4.1 y limpieza de subtítulos (-sn -dn) en todos los MP4.</li>
+            <li data-i18n="cl_112_3">Tema Claro corregido: alto contraste en los botones de preset seleccionados, bordes y controles secundarios.</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong class="mono">v1.1.1 · Smart 720p Compression &amp; 2011+ TV Compatibility</strong>
           </div>
           <ul>
             <li data-i18n="cl_111_1">Reducción real de peso al bajar a 720p/480p: calibración de calidad GPU (NVENC/AMF/QSV), techo inteligente de bitrate según el origen y escalado por caja (películas 2.39:1 1920×800 pasan a 1280×532).</li>
@@ -576,6 +586,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Historial completo de versiones públicas.',
         cl_cur: 'ACTUAL',
+        cl_112_1: 'Calibración fina de NVENC/AMF/QSV en TV Smart y 720p: evita sobre-compresión (ej. caer a ~500 MB) logrando un equilibrio ideal de calidad y tamaño (~1.3–1.8 GB desde 3 GB).',
+        cl_112_2: 'Tamaño Exacto mejorado para películas largas y TVs 2011+: audio AAC estéreo 128k 48 kHz según presupuesto total (en lugar de bajar a 48k), perfil H.264 Main@4.1 y limpieza de subtítulos (-sn -dn) en todos los MP4.',
+        cl_112_3: 'Tema Claro corregido: alto contraste en los botones de preset seleccionados, bordes y controles secundarios.',
         cl_111_1: 'Reducción real de peso al bajar a 720p/480p: calibración de calidad GPU (NVENC/AMF/QSV), techo inteligente de bitrate según el origen y escalado por caja (películas 2.39:1 1920×800 pasan a 1280×532).',
         cl_111_2: 'Compatibilidad reforzada en TV Smart para TVs antiguas sin Android TV (2011+): H.264 8-bit Main@4.1, audio AAC-LC estéreo 48 kHz sin inflado de bitrate y limpieza de subtítulos/carátulas (-sn -dn).',
         cl_111_3: 'Estimación de peso más precisa en la cola y nuevas pruebas unitarias para downscale 720p y compatibilidad TV.',
@@ -625,6 +638,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Public release history.',
         cl_cur: 'CURRENT',
+        cl_112_1: 'Fine-tuned NVENC/AMF/QSV quality calibration on Smart TV & 720p: prevents over-compression (e.g. dropping to ~500 MB) for a balanced size/quality ratio (~1.3–1.8 GB from 3 GB).',
+        cl_112_2: 'Improved Target Size preset for full-length movies & 2011+ TVs: bitrate-aware 128k 48 kHz stereo AAC audio (no longer drops to 48k), H.264 Main@4.1 profile, and subtitle stripping (-sn -dn) across all MP4 outputs.',
+        cl_112_3: 'Light theme readability fix: high-contrast text on selected preset buttons, borders, and secondary controls.',
         cl_111_1: 'Real file-size reduction when downscaling to 720p/480p: calibrated GPU CQ/QP scales (NVENC/AMF/QSV), source-aware bitrate caps, and bounding-box scaling (2.39:1 1920×800 movies scale to 1280×532).',
         cl_111_2: 'Hardened Smart TV compatibility for older non-Android TVs (2011+): 8-bit H.264 Main@4.1, stereo 48 kHz AAC-LC audio with anti-bloat cap, and subtitle/attachment stripping (-sn -dn).',
         cl_111_3: 'More accurate output size estimates in the queue and new unit tests covering 720p downscale and legacy TV compatibility.',

@@ -21,7 +21,7 @@ import (
 	"mediapulse/internal/updater"
 )
 
-const appVersion = "1.1.1"
+const appVersion = "1.1.2"
 
 // AppInfo exposes static runtime metadata and local privacy guarantee.
 type AppInfo struct {

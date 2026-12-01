@@ -1,4 +1,4 @@
-# MediaPulse v1.1.1
+# MediaPulse v1.1.2
 
 [![Release](https://img.shields.io/github/v/release/Patoma89/mediapulse?style=flat-square&color=8B5CF6)](https://github.com/Patoma89/mediapulse/releases/latest)
 [![CI](https://github.com/Patoma89/mediapulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Patoma89/mediapulse/actions/workflows/ci.yml)
@@ -12,13 +12,13 @@
 
 Conversor de video y audio ultrarrápido y **100% local-first** para **Windows 10 / 11 (x64)** de la familia **Patoma89** (mismo stack nativo Go + Wails v2 + React que [NetPulse](https://github.com/Patoma89/netpulse)). Diseñado para resolver en 1 clic los casos reales de uso diario sin lidiar con flags de FFmpeg: **Discord (10/25 MB)**, **WhatsApp**, **Smart TVs (remux MKV → MP4 en segundos)**, tamaño objetivo exacto, recorte rápido y extracción de audio.
 
-### Descarga Rápida (`v1.1.1`)
+### Descarga Rápida (`v1.1.2`)
 
 | Opción | Archivo / Comando | Descripción |
 | :--- | :--- | :--- |
-| **Instalador Windows** | [`MediaPulse-v1.1.1-Setup.exe`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-Setup.exe) | Instalador Inno Setup con FFmpeg incluido (usuario estándar, sin Admin). |
-| **Portable (.zip)** | [`MediaPulse-v1.1.1-win64-portable.zip`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/MediaPulse-v1.1.1-win64-portable.zip) | Carpeta portable lista para usar (`MediaPulse.exe` + `bin\ffmpeg.exe` + `LEEME.txt`). |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.1/SHA256SUMS.txt) | Huellas SHA-256 verificables en PowerShell. |
+| **Instalador Windows** | [`MediaPulse-v1.1.2-Setup.exe`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-Setup.exe) | Instalador Inno Setup con FFmpeg incluido (usuario estándar, sin Admin). |
+| **Portable (.zip)** | [`MediaPulse-v1.1.2-win64-portable.zip`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/MediaPulse-v1.1.2-win64-portable.zip) | Carpeta portable lista para usar (`MediaPulse.exe` + `bin\ffmpeg.exe` + `LEEME.txt`). |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Patoma89/mediapulse/releases/download/v1.1.2/SHA256SUMS.txt) | Huellas SHA-256 verificables en PowerShell. |
 
 ---
 
@@ -33,7 +33,7 @@ Conversor de video y audio ultrarrápido y **100% local-first** para **Windows 1
     - Si el MKV ya tiene H.264 8-bit y audio compatible → **Remux instantáneo (~2s)** sin recodificar ni perder calidad.
     - Si tiene audio incompatible (DTS/AC3/Opus) → copia el video intacto y convierte solo el audio a AAC.
     - Si es HEVC/AV1/10-bit (o si bajás a `720p`/`480p`) → recodifica a `H.264 Main@4.1 + AAC estéreo 48 kHz` compatible incluso con TVs antiguas sin Android TV (2011+), calibrando GPU/CPU y techo de bitrate para reducir el peso real al bajar resolución.
-  - **Tamaño Exacto (MB):** elegís el peso objetivo (ej. 50 MB) y calcula todo automáticamente.
+  - **Tamaño Exacto (MB):** elegís el peso objetivo (ej. 50 MB o 1500 MB para películas) y calcula bitrate de video y audio AAC estéreo 48 kHz (`128k` cuando el presupuesto lo permite) con perfil H.264 `Main@4.1` compatible con TVs 2011+.
   - **Comprimir HQ / Manual:** control de formato (`MP4`, `MKV`, `MOV`, `WEBM`), códec (`H.264`, `HEVC`, `Copy`) y calidad CRF/CQ.
   - **Extraer Audio:** salida directa en `MP3`, `M4A (AAC)` o `WAV` sin recodificar video.
 - **Edición Rápida sin Complicaciones:** recorte Inicio/Fin (`MM:SS` o segundos), cambio de resolución (`1080p`, `720p`, `480p`), FPS (`60`, `30`, `24`), rotación (`90°`, `180°`, `270°`) y **Quitar Audio (Mute)**.
@@ -69,6 +69,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
 ```
 
 Los artefactos finales se generan en `release/`:
-- `MediaPulse-v1.1.1-win64-portable.zip`
-- `MediaPulse-v1.1.1-Setup.exe`
+- `MediaPulse-v1.1.2-win64-portable.zip`
+- `MediaPulse-v1.1.2-Setup.exe`
 - `SHA256SUMS.txt`

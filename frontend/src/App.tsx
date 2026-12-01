@@ -74,7 +74,7 @@ export default function App() {
   const [section, setSection] = useState<NavSection>('converter');
   const [appInfo, setAppInfo] = useState<AppInfo>({
     name: 'MediaPulse',
-    version: '1.1.1',
+    version: '1.1.2',
     os: 'windows',
     arch: 'amd64',
     configPath: '',
