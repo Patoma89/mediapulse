@@ -39,6 +39,11 @@
   --wails-drop-target: drop;
 }
 
+.mp-list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
 .mp-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;

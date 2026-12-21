@@ -461,11 +461,11 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 			} else {
 				args = append(args, "-an")
 			}
-			args = append(args, "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
+			args = append(args, "-sn", "-dn", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", "-loglevel", "warning", "-y", targetOutputPath)
 			plan.SingleArgs = args
 			plan.EffectiveEncoder = "copy (remux)"
 			plan.EncoderBackend = "copy"
-			plan.EstimatedSizeMB = float64(info.SizeBytes) / (1024 * 1024)
+			plan.EstimatedSizeMB = (float64(info.SizeBytes) / (1024 * 1024)) * math.Min(1.0, effDur/math.Max(1, info.DurationSec))
 			return plan
 		}
 		if tv.Mode == "audio_only" {
@@ -715,11 +715,17 @@ func BuildPlan(info ffmpeg.MediaInfo, opts ConvertOptions, hw ffmpeg.HardwareInf
 	audioArgs := buildAudioArgs(info, opts.Mute, audioKbps)
 
 	if ext == "webm" {
+		vp9Crf := crf + 7
+		if vp9Crf < 20 {
+			vp9Crf = 20
+		} else if vp9Crf > 42 {
+			vp9Crf = 42
+		}
 		args := append([]string{}, commonIn...)
 		if vf != "" {
 			args = append(args, "-vf", vf)
 		}
-		args = append(args, "-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-pix_fmt", "yuv420p")
+		args = append(args, "-c:v", "libvpx-vp9", "-crf", fmt.Sprintf("%d", vp9Crf), "-b:v", "0", "-pix_fmt", "yuv420p")
 		if info.HasAudio && !opts.Mute {
 			args = append(args, "-c:a", "libopus", "-b:a", "128k")
 		} else {

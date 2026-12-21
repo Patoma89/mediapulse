@@ -2,7 +2,6 @@ package ffmpeg
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -14,6 +13,35 @@ import (
 	"strings"
 	"time"
 )
+
+const maxStderrTailBytes = 8192
+
+// tailBuffer retains only the last maxBytes written, preventing unbounded memory growth on long encodes.
+type tailBuffer struct {
+	max  int
+	data []byte
+}
+
+func (t *tailBuffer) Write(p []byte) (int, error) {
+	if t.max <= 0 {
+		return len(p), nil
+	}
+	if len(p) >= t.max {
+		t.data = append(t.data[:0], p[len(p)-t.max:]...)
+		return len(p), nil
+	}
+	overflow := len(t.data) + len(p) - t.max
+	if overflow > 0 {
+		copy(t.data, t.data[overflow:])
+		t.data = t.data[:len(t.data)-overflow]
+	}
+	t.data = append(t.data, p...)
+	return len(p), nil
+}
+
+func (t *tailBuffer) String() string {
+	return string(t.data)
+}
 
 // ProgressUpdate reports real-time conversion telemetry parsed from FFmpeg.
 type ProgressUpdate struct {
@@ -103,8 +131,8 @@ func RunArgs(
 	if err != nil {
 		return fmt.Errorf("stdout pipe: %w", err)
 	}
-	var stderrBuf bytes.Buffer
-	cmd.Stderr = &stderrBuf
+	stderrBuf := &tailBuffer{max: maxStderrTailBytes}
+	cmd.Stderr = stderrBuf
 
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("iniciando ffmpeg: %w", err)

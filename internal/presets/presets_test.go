@@ -301,3 +301,44 @@ func TestTargetSizeMovieKeeps128kAudioAnd2011TVCompat(t *testing.T) {
 		}
 	}
 }
+
+func TestWebMHonorsQualityCRFAndTVRemuxStripsSubs(t *testing.T) {
+	src := ffmpeg.MediaInfo{
+		Path:        `C:\clips\sample.mkv`,
+		FileName:    "sample.mkv",
+		SizeBytes:   20 * 1024 * 1024,
+		DurationSec: 40,
+		HasVideo:    true,
+		VideoCodec:  "h264",
+		PixelFormat: "yuv420p",
+		Width:       1280,
+		Height:      720,
+		HasAudio:    true,
+		AudioCodec:  "aac",
+	}
+
+	// Custom WEBM CRF 20 -> VP9 CRF 27
+	wOpts := DefaultOptions(PresetCustom)
+	wOpts.OutputFormat = "webm"
+	wOpts.QualityCRF = 20
+	wPlan := BuildPlan(src, wOpts, sampleHW(true), `C:\clips\sample.webm`, "")
+	wJoined := strings.Join(wPlan.SingleArgs, " ")
+	if !strings.Contains(wJoined, "-c:v libvpx-vp9 -crf 27") {
+		t.Fatalf("expected WEBM to honor QualityCRF=20 (VP9 -crf 27), got args: %s", wJoined)
+	}
+
+	// Smart TV remux strips subtitles/data and scales estimated size when trimmed
+	tvOpts := DefaultOptions(PresetTVSmart)
+	tvOpts.TrimStartSec = 10
+	tvOpts.TrimEndSec = 30
+	tvPlan := BuildPlan(src, tvOpts, sampleHW(true), `C:\clips\sample_tv.mp4`, "")
+	tvJoined := strings.Join(tvPlan.SingleArgs, " ")
+	for _, flag := range []string{"-sn", "-dn", "+faststart"} {
+		if !strings.Contains(tvJoined, flag) {
+			t.Fatalf("expected Smart TV remux flag %q, got args: %s", flag, tvJoined)
+		}
+	}
+	if tvPlan.EstimatedSizeMB < 9.5 || tvPlan.EstimatedSizeMB > 10.5 {
+		t.Fatalf("expected trimmed remux estimate ~10 MB, got %.2f MB", tvPlan.EstimatedSizeMB)
+	}
+}

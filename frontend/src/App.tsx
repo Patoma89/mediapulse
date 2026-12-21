@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Download, FolderOpen, Loader2, X } from 'lucide-react';
 import {
   AddFiles,
@@ -31,7 +31,8 @@ import {
 import { EventsOn, OnFileDrop, OnFileDropOff } from '../wailsjs/runtime/runtime';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
-import { ConverterView, formatBytes } from './views/ConverterView';
+import { ConverterView } from './views/ConverterView';
+import { formatBytes } from './utils/format';
 import { PresetsView } from './views/PresetsView';
 import { HistoryView } from './views/HistoryView';
 import { SettingsView } from './views/SettingsView';
@@ -74,7 +75,7 @@ export default function App() {
   const [section, setSection] = useState<NavSection>('converter');
   const [appInfo, setAppInfo] = useState<AppInfo>({
     name: 'MediaPulse',
-    version: '1.1.3',
+    version: '1.1.4',
     os: 'windows',
     arch: 'amd64',
     configPath: '',
@@ -252,17 +253,24 @@ export default function App() {
     }
   };
 
-  const handleToggleLang = async () => {
+  const handleToggleLang = useCallback(async () => {
     const nextLang = config.language === 'es' ? 'en' : 'es';
     const updated = await UpdateConfig({ ...config, language: nextLang } as never);
     setConfig(updated as AppConfig);
-  };
+  }, [config]);
 
-  const handleToggleTheme = async () => {
+  const handleToggleTheme = useCallback(async () => {
     const nextTheme = config.theme === 'dark' ? 'light' : 'dark';
     const updated = await UpdateConfig({ ...config, theme: nextTheme } as never);
     setConfig(updated as AppConfig);
-  };
+  }, [config]);
+
+  const handleUpdateJobOptions = useCallback((id: string, opts: ConvertOptions) => {
+    return UpdateJobOptions(id, opts as never);
+  }, []);
+
+  const handleOpenSettings = useCallback(() => setSection('settings'), []);
+  const handleOpenConverter = useCallback(() => setSection('converter'), []);
 
   const handleDownloadFFmpeg = async () => {
     setFfmpegDownload({
@@ -345,7 +353,7 @@ export default function App() {
         running={queue.running}
         updateAvailable={Boolean(updateResult?.updateAvailable)}
         latestVersion={updateResult?.latestVersion}
-        onOpenUpdates={() => setSection('settings')}
+        onOpenUpdates={handleOpenSettings}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -355,7 +363,7 @@ export default function App() {
           lang={config.language}
           theme={config.theme}
           ffmpegDownload={ffmpegDownload}
-          onClickFFmpegStatus={() => setSection('converter')}
+          onClickFFmpegStatus={handleOpenConverter}
           onToggleLang={handleToggleLang}
           onToggleTheme={handleToggleTheme}
         />
@@ -490,14 +498,14 @@ export default function App() {
                 if (dir) updateActiveOptions({ ...activeOptions, outputDir: dir });
               }}
               onApplyToAllQueued={() => ApplyOptionsToQueued(activeOptions as never)}
-              onStartQueue={() => StartQueue()}
-              onCancelQueue={() => CancelCurrent()}
-              onClearCompleted={() => ClearCompleted()}
-              onRemoveJob={(id) => RemoveJob(id)}
-              onRetryJob={(id) => RetryJob(id)}
-              onRevealFile={(p) => RevealInExplorer(p)}
-              onOpenFile={(p) => OpenMediaFile(p)}
-              onUpdateJobOptions={(id, opts) => UpdateJobOptions(id, opts as never)}
+              onStartQueue={StartQueue}
+              onCancelQueue={CancelCurrent}
+              onClearCompleted={ClearCompleted}
+              onRemoveJob={RemoveJob}
+              onRetryJob={RetryJob}
+              onRevealFile={RevealInExplorer}
+              onOpenFile={OpenMediaFile}
+              onUpdateJobOptions={handleUpdateJobOptions}
             />
           )}
 

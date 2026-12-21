@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect, useRef } from 'react';
 import {
   UploadCloud,
   Play,
@@ -26,6 +26,9 @@ import type {
   UILang,
 } from '../types';
 import { tr } from '../i18n';
+import { formatBytes, formatDuration } from '../utils/format';
+
+export { formatBytes, formatDuration };
 
 interface ConverterViewProps {
   lang: UILang;
@@ -46,29 +49,6 @@ interface ConverterViewProps {
   onRevealFile: (path: string) => void;
   onOpenFile: (path: string) => void;
   onUpdateJobOptions: (id: string, opts: ConvertOptions) => void;
-}
-
-export function formatBytes(bytes: number): string {
-  if (!bytes || bytes <= 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let idx = 0;
-  let val = bytes;
-  while (val >= 1024 && idx < units.length - 1) {
-    val /= 1024;
-    idx++;
-  }
-  return `${val.toFixed(idx === 0 ? 0 : val >= 100 ? 0 : 1)} ${units[idx]}`;
-}
-
-export function formatDuration(sec: number): string {
-  if (!sec || sec <= 0) return '0:00';
-  const s = Math.floor(sec % 60);
-  const m = Math.floor((sec / 60) % 60);
-  const h = Math.floor(sec / 3600);
-  if (h > 0) {
-    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 function parseTimeInput(raw: string): number {
@@ -104,14 +84,25 @@ export function ConverterView({
   onOpenFile,
   onUpdateJobOptions,
 }: ConverterViewProps) {
-  const [trimStartStr, setTrimStartStr] = useState('0');
-  const [trimEndStr, setTrimEndStr] = useState('0');
+  const [trimStartStr, setTrimStartStr] = useState(() =>
+    activeOptions.trimStartSec > 0 ? String(activeOptions.trimStartSec) : '0'
+  );
+  const [trimEndStr, setTrimEndStr] = useState(() =>
+    activeOptions.trimEndSec > 0 ? String(activeOptions.trimEndSec) : '0'
+  );
   const [draggingOver, setDraggingOver] = useState(false);
+  const lastPresetRef = useRef<PresetID>(activeOptions.presetId);
 
   useEffect(() => {
-    setTrimStartStr(activeOptions.trimStartSec > 0 ? String(activeOptions.trimStartSec) : '0');
-    setTrimEndStr(activeOptions.trimEndSec > 0 ? String(activeOptions.trimEndSec) : '0');
-  }, [activeOptions.trimStartSec, activeOptions.trimEndSec]);
+    if (lastPresetRef.current !== activeOptions.presetId) {
+      lastPresetRef.current = activeOptions.presetId;
+      setTrimStartStr(activeOptions.trimStartSec > 0 ? String(activeOptions.trimStartSec) : '0');
+      setTrimEndStr(activeOptions.trimEndSec > 0 ? String(activeOptions.trimEndSec) : '0');
+    }
+  }, [activeOptions.presetId, activeOptions.trimStartSec, activeOptions.trimEndSec]);
+
+  const trimInvalid =
+    activeOptions.trimEndSec > 0 && activeOptions.trimEndSec <= activeOptions.trimStartSec;
 
   const showTargetSize =
     activeOptions.presetId === 'target_size' ||
@@ -259,12 +250,19 @@ export function ConverterView({
                 min={1}
                 max={4096}
                 value={activeOptions.targetSizeMb || 10}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextMb = Math.max(1, Number(e.target.value) || 10);
+                  const nextPreset =
+                    activeOptions.presetId === 'discord_10mb' ||
+                    activeOptions.presetId === 'discord_25mb'
+                      ? 'target_size'
+                      : activeOptions.presetId;
                   onChangeOptions({
                     ...activeOptions,
-                    targetSizeMb: Math.max(1, Number(e.target.value) || 10),
-                  })
-                }
+                    presetId: nextPreset,
+                    targetSizeMb: nextMb,
+                  });
+                }}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-[#090D16] border border-white/[0.1] text-xs font-mono-telemetry text-slate-100 focus:outline-none focus:border-violet-400"
               />
             </div>
@@ -332,7 +330,7 @@ export function ConverterView({
                   <option value="h264">H.264 (AVC)</option>
                   <option value="hevc">H.265 (HEVC)</option>
                   {activeOptions.presetId === 'custom' && (
-                    <option value="copy">Copiar stream</option>
+                    <option value="copy">{tr(lang, 'copyStream')}</option>
                   )}
                 </select>
               </div>
@@ -505,6 +503,13 @@ export function ConverterView({
             </div>
           </div>
         </div>
+
+        {trimInvalid && (
+          <div className="flex items-center gap-1.5 text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-md px-2.5 py-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>{tr(lang, 'trimInvalid')}</span>
+          </div>
+        )}
       </div>
 
       {/* Queue Section */}
@@ -567,11 +572,11 @@ export function ConverterView({
                 job={job}
                 lang={lang}
                 activeOptions={activeOptions}
-                onApplyActive={() => onUpdateJobOptions(job.id, activeOptions)}
-                onRemove={() => onRemoveJob(job.id)}
-                onRetry={() => onRetryJob(job.id)}
-                onReveal={() => onRevealFile(job.outputPath)}
-                onOpen={() => onOpenFile(job.outputPath)}
+                onApplyActive={onUpdateJobOptions}
+                onRemove={onRemoveJob}
+                onRetry={onRetryJob}
+                onReveal={onRevealFile}
+                onOpen={onOpenFile}
               />
             ))}
           </div>
@@ -581,7 +586,7 @@ export function ConverterView({
   );
 }
 
-function JobCard({
+const JobCard = memo(function JobCard({
   job,
   lang,
   activeOptions,
@@ -594,11 +599,11 @@ function JobCard({
   job: Job;
   lang: UILang;
   activeOptions: ConvertOptions;
-  onApplyActive: () => void;
-  onRemove: () => void;
-  onRetry: () => void;
-  onReveal: () => void;
-  onOpen: () => void;
+  onApplyActive: (id: string, opts: ConvertOptions) => void;
+  onRemove: (id: string) => void;
+  onRetry: (id: string) => void;
+  onReveal: (path: string) => void;
+  onOpen: (path: string) => void;
 }) {
   const { info, plan, status } = job;
   const tv = plan.tvStrategy;
@@ -625,7 +630,7 @@ function JobCard({
       job.options.outputDir !== activeOptions.outputDir);
 
   return (
-    <div className="rounded-xl bg-[#090D16] border border-white/[0.08] p-3.5 space-y-2.5">
+    <div className="mp-list-item rounded-xl bg-[#090D16] border border-white/[0.08] p-3.5 space-y-2.5">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
           <div className="h-9 w-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
@@ -699,7 +704,7 @@ function JobCard({
           {differsFromActive && (
             <button
               type="button"
-              onClick={onApplyActive}
+              onClick={() => onApplyActive(job.id, activeOptions)}
               className="px-2 py-1 rounded text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 cursor-pointer"
             >
               → {activeOptions.presetId}
@@ -709,14 +714,14 @@ function JobCard({
             <>
               <button
                 type="button"
-                onClick={onOpen}
+                onClick={() => onOpen(job.outputPath)}
                 className="px-2.5 py-1 rounded-md text-xs bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 border border-white/[0.08] cursor-pointer"
               >
                 {tr(lang, 'playFile')}
               </button>
               <button
                 type="button"
-                onClick={onReveal}
+                onClick={() => onReveal(job.outputPath)}
                 className="px-2.5 py-1 rounded-md text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 flex items-center gap-1 cursor-pointer"
               >
                 <FolderOpen className="w-3.5 h-3.5" />
@@ -727,7 +732,7 @@ function JobCard({
           {(status === 'error' || status === 'cancelled') && (
             <button
               type="button"
-              onClick={onRetry}
+              onClick={() => onRetry(job.id)}
               className="px-2.5 py-1 rounded-md text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/30 flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -737,7 +742,7 @@ function JobCard({
           {status !== 'running' && (
             <button
               type="button"
-              onClick={onRemove}
+              onClick={() => onRemove(job.id)}
               title={tr(lang, 'remove')}
               className="p-1.5 rounded-md bg-white/[0.04] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/[0.06] cursor-pointer transition-colors"
             >
@@ -797,4 +802,4 @@ function JobCard({
       )}
     </div>
   );
-}
+});

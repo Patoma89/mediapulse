@@ -21,7 +21,7 @@ import (
 	"mediapulse/internal/updater"
 )
 
-const appVersion = "1.1.3"
+const appVersion = "1.1.4"
 
 // AppInfo exposes static runtime metadata and local privacy guarantee.
 type AppInfo struct {
@@ -437,15 +437,16 @@ func (a *App) RevealInExplorer(targetPath string) error {
 	return cmd.Start()
 }
 
-// OpenMediaFile opens a media file using the default Windows player.
+// OpenMediaFile opens a media file using the default OS player without shell interpretation.
 func (a *App) OpenMediaFile(targetPath string) error {
 	clean := filepath.Clean(strings.TrimSpace(targetPath))
 	if clean == "" || clean == "." {
 		return fmt.Errorf("ruta vacia")
 	}
-	cmd := exec.Command("cmd", "/c", "start", "", clean)
-	ffmpeg.ConfigureCmd(cmd)
-	return cmd.Start()
+	if _, err := os.Stat(clean); err != nil {
+		return err
+	}
+	return openPathWithOS(clean)
 }
 
 // GetHistory returns conversion history and aggregate savings.

@@ -18,7 +18,7 @@ import type {
   UpdateCheckResult,
 } from '../types';
 import { tr } from '../i18n';
-import { formatBytes } from './ConverterView';
+import { formatBytes } from '../utils/format';
 
 interface SettingsViewProps {
   lang: UILang;
@@ -60,8 +60,24 @@ export function SettingsView({
   const [savedToast, setSavedToast] = useState(false);
 
   useEffect(() => {
+    setDraft((prev) => ({
+      ...prev,
+      language: config.language,
+      theme: config.theme,
+    }));
+  }, [config.language, config.theme]);
+
+  useEffect(() => {
     setDraft(config);
-  }, [config]);
+    // Sync draft only when persisted settings fields change (not language/theme toggles in TopBar).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    config.preferredEncoder,
+    config.defaultOutputDir,
+    config.customFfmpegDir,
+    config.openFolderOnDone,
+    config.defaultPreset,
+  ]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -104,7 +120,7 @@ export function SettingsView({
           <div className="rounded-lg bg-[#090D16] border border-white/[0.08] p-3 space-y-2">
             <span className="text-slate-400">FFmpeg Binary</span>
             <p className="font-mono-telemetry text-slate-100 break-all">
-              {status.binaries?.ffmpegPath || status.binaries?.error || 'No encontrado'}
+              {status.binaries?.ffmpegPath || status.binaries?.error || tr(lang, 'notFound')}
             </p>
             {status.binaries?.ready ? (
               <p className="text-[11px] text-emerald-300 font-mono-telemetry">
@@ -169,12 +185,12 @@ export function SettingsView({
             )}
           </div>
           <div className="rounded-lg bg-[#090D16] border border-white/[0.08] p-3 space-y-1">
-            <span className="text-slate-400">GPU Detectada</span>
+            <span className="text-slate-400">{tr(lang, 'gpuDetected')}</span>
             <p className="font-mono-telemetry text-violet-200 font-semibold">
               {status.hardware?.gpuName || 'CPU'}
             </p>
             <p className="text-[11px] text-slate-400 font-mono-telemetry">
-              Recomendado: {status.hardware?.recommended?.toUpperCase()}
+              {tr(lang, 'recommendedLabel')}: {status.hardware?.recommended?.toUpperCase()}
             </p>
           </div>
         </div>

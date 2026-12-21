@@ -380,7 +380,7 @@
       <a href="#top" class="brand">
         <img src="./appicon.png" alt="MediaPulse Logo" />
         <span>MediaPulse</span>
-        <span id="nav-version" class="pill mono">v1.1.3</span>
+        <span id="nav-version" class="pill mono">v1.1.4</span>
       </a>
       <div class="nav-actions">
         <a href="#features" class="btn btn-ghost" data-i18n="nav_features">Presets &amp; Motor</a>
@@ -406,11 +406,11 @@
       </p>
 
       <div class="cta-row">
-        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/MediaPulse-v1.1.3-Setup.exe" class="btn btn-primary">
+        <a id="dl-setup" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.4/MediaPulse-v1.1.4-Setup.exe" class="btn btn-primary">
           <span data-i18n="cta_installer">Descargar Instalador Windows (.exe)</span>
           <span id="setup-size" class="mono" style="opacity:.9">· 60.2 MB</span>
         </a>
-        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/MediaPulse-v1.1.3-win64-portable.zip" class="btn btn-secondary">
+        <a id="dl-zip" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.4/MediaPulse-v1.1.4-win64-portable.zip" class="btn btn-secondary">
           <span data-i18n="cta_portable">Portable ZIP (con FFmpeg)</span>
           <span id="zip-size" class="mono" style="opacity:.9">· 83.9 MB</span>
         </a>
@@ -420,8 +420,8 @@
       </div>
 
       <div class="meta-row mono">
-        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.3</strong></span>
-        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.3/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+        <span><span data-i18n="release_label">Release actual:</span> <strong id="hero-version">v1.1.4</strong></span>
+        <a id="dl-sums" href="https://github.com/Patoma89/mediapulse/releases/download/v1.1.4/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
         <span data-i18n="family_label">Familia Patoma89 · Go + Wails v2</span>
       </div>
 
@@ -484,7 +484,7 @@
           MediaPulse es 100% open-source, se compila con CGO_ENABLED=0 sin compresión UPX y corre totalmente offline. Al ser un proyecto comunitario gratuito sin certificado comercial EV, Windows SmartScreen puede pedir confirmación la primera vez ("Más información" → "Ejecutar de todas formas").
         </p>
         <div class="code-line mono">
-          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.3-Setup.exe -Algorithm SHA256</span>
+          <span id="verify-cmd">Get-FileHash .\MediaPulse-v1.1.4-Setup.exe -Algorithm SHA256</span>
           <button id="copy-hash-cmd" type="button" class="btn" style="padding:6px 12px;font-size:12px" data-i18n="copy_btn">Copiar</button>
         </div>
       </div>
@@ -497,8 +497,18 @@
       <div style="display:grid;gap:14px">
         <div class="changelog-item" style="border-color:rgba(139,92,246,0.45)">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong class="mono">v1.1.3 · Live Queue Auto-Sync &amp; Output Size Preview</strong>
+            <strong class="mono">v1.1.4 · Audit Fixes, React Performance &amp; Full Test Coverage</strong>
             <span class="pill pill-green mono" data-i18n="cl_cur">ACTUAL</span>
+          </div>
+          <ul>
+            <li data-i18n="cl_114_1">Correcciones clave: apertura segura de videos vía ShellExecuteW (sin cmd.exe), recorte MM:SS y validación de rango, cambio automático a Tamaño Exacto al editar MB en Discord, slider CRF funcional en WEBM, limpieza -sn -dn en remux TV Smart, eventos de cola ordenados, escritura atómica de config/historial y stderr acotado a 8 KB.</li>
+            <li data-i18n="cl_114_2">Rendimiento: detección GPU en paralelo con encoders FFmpeg, React.memo en Sidebar/TopBar/JobCard con callbacks estables, content-visibility: auto en listas y preservación de borradores en Ajustes al cambiar tema o idioma.</li>
+            <li data-i18n="cl_114_3">i18n ES/EN completo en toda la UI y suite de tests unitarios en todos los paquetes Go (config, history, queue, ffmpeg, presets y updater).</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong class="mono">v1.1.3 · Live Queue Auto-Sync &amp; Output Size Preview</strong>
           </div>
           <ul>
             <li data-i18n="cl_113_1">Sincronización automática de la cola: al cambiar de preset o modificar Resolución (ej. 720p), Tamaño objetivo, FPS o Calidad con archivos pendientes, los cambios se aplican al instante sin tener que tocar "Aplicar a pendientes".</li>
@@ -595,6 +605,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Historial completo de versiones públicas.',
         cl_cur: 'ACTUAL',
+        cl_114_1: 'Correcciones clave: apertura segura de videos vía ShellExecuteW (sin cmd.exe), recorte MM:SS y validación de rango, cambio automático a Tamaño Exacto al editar MB en Discord, slider CRF funcional en WEBM, limpieza -sn -dn en remux TV Smart, eventos de cola ordenados, escritura atómica de config/historial y stderr acotado a 8 KB.',
+        cl_114_2: 'Rendimiento: detección GPU en paralelo con encoders FFmpeg, React.memo en Sidebar/TopBar/JobCard con callbacks estables, content-visibility: auto en listas y preservación de borradores en Ajustes al cambiar tema o idioma.',
+        cl_114_3: 'i18n ES/EN completo en toda la UI y suite de tests unitarios en todos los paquetes Go (config, history, queue, ffmpeg, presets y updater).',
         cl_113_1: 'Sincronización automática de la cola: al cambiar de preset o modificar Resolución (ej. 720p), Tamaño objetivo, FPS o Calidad con archivos pendientes, los cambios se aplican al instante sin tener que tocar "Aplicar a pendientes".',
         cl_113_2: 'Vista previa en tiempo real en cada tarjeta de la cola: muestra la resolución destino (720p/480p) y el tamaño final estimado (~GB/MB) antes de iniciar la conversión.',
         cl_112_1: 'Calibración fina de NVENC/AMF/QSV en TV Smart y 720p: evita sobre-compresión (ej. caer a ~500 MB) logrando un equilibrio ideal de calidad y tamaño (~1.3–1.8 GB desde 3 GB).',
@@ -649,6 +662,9 @@
         cl_title: 'Patch Notes',
         cl_sub: 'Public release history.',
         cl_cur: 'CURRENT',
+        cl_114_1: 'Key bugfixes: safe OS file opening via ShellExecuteW (no cmd.exe), working MM:SS trim input & range validation, auto-switch to Target Size when editing MB on Discord presets, functional WEBM CRF slider, -sn -dn stripping on Smart TV remux, ordered queue events, atomic JSON persistence, and 8 KB bounded FFmpeg stderr buffer.',
+        cl_114_2: 'Performance: parallel GPU name + FFmpeg encoder probing, React.memo on Sidebar/TopBar/JobCard with stable callbacks, content-visibility: auto on list items, and Settings draft preservation across theme/language toggles.',
+        cl_114_3: 'Complete ES/EN i18n coverage across all views and unit test suites across every Go package (config, history, queue, ffmpeg, presets, and updater).',
         cl_113_1: 'Automatic live queue sync: changing presets or quick tweaks (e.g. 720p resolution, target size, FPS, or quality) now immediately updates pending jobs without needing to click "Apply to queued".',
         cl_113_2: 'Live queue card preview: displays target resolution badge (720p/480p) and estimated output size (~GB/MB) before starting conversion.',
         cl_112_1: 'Fine-tuned NVENC/AMF/QSV quality calibration on Smart TV & 720p: prevents over-compression (e.g. dropping to ~500 MB) for a balanced size/quality ratio (~1.3–1.8 GB from 3 GB).',

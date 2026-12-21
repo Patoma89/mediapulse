@@ -27,8 +27,6 @@ type HardwareInfo struct {
 
 // DetectHardware probes the system GPU and tests which FFmpeg hardware encoders actually work.
 func DetectHardware(ctx context.Context, ffmpegPath string) HardwareInfo {
-	gpuName := detectGPUName(ctx)
-
 	specs := []EncoderCapability{
 		{Name: "h264_nvenc", Codec: "h264", Backend: "nvenc", Label: "NVIDIA NVENC H.264"},
 		{Name: "hevc_nvenc", Codec: "hevc", Backend: "nvenc", Label: "NVIDIA NVENC HEVC"},
@@ -40,8 +38,15 @@ func DetectHardware(ctx context.Context, ffmpegPath string) HardwareInfo {
 		{Name: "libx265", Codec: "hevc", Backend: "cpu", Label: "CPU x265", Available: true},
 	}
 
+	var wg sync.WaitGroup
+	gpuName := "CPU"
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		gpuName = detectGPUName(ctx)
+	}()
+
 	if strings.TrimSpace(ffmpegPath) != "" {
-		var wg sync.WaitGroup
 		for i := range specs {
 			if specs[i].Backend == "cpu" {
 				continue
@@ -52,8 +57,8 @@ func DetectHardware(ctx context.Context, ffmpegPath string) HardwareInfo {
 				specs[idx].Available = testEncoder(ctx, ffmpegPath, specs[idx].Name)
 			}(i)
 		}
-		wg.Wait()
 	}
+	wg.Wait()
 
 	recommended := "cpu"
 	has := func(name string) bool {

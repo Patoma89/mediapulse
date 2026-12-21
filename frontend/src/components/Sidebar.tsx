@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Film,
   Sparkles,
@@ -21,7 +22,7 @@ interface SidebarProps {
   onOpenUpdates?: () => void;
 }
 
-export function Sidebar({
+export const Sidebar = memo(function Sidebar({
   activeSection,
   onSelectSection,
   version,
@@ -143,4 +144,4 @@ export function Sidebar({
       </div>
     </aside>
   );
-}
+});

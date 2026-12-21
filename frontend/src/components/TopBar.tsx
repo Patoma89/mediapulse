@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Cpu, CheckCircle2, AlertTriangle, Sun, Moon, RefreshCw } from 'lucide-react';
 import type { FFmpegDownloadProgress, NavSection, SystemStatus, UILang } from '../types';
 import { tr } from '../i18n';
@@ -13,7 +14,7 @@ interface TopBarProps {
   onToggleTheme: () => void;
 }
 
-export function TopBar({
+export const TopBar = memo(function TopBar({
   section,
   status,
   lang,
@@ -116,4 +117,4 @@ export function TopBar({
       </div>
     </header>
   );
-}
+});

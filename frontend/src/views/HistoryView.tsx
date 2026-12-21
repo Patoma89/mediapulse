@@ -1,7 +1,7 @@
 import { FolderOpen, Trash2 } from 'lucide-react';
 import type { HistorySummary, UILang } from '../types';
 import { tr } from '../i18n';
-import { formatBytes } from './ConverterView';
+import { formatBytes } from '../utils/format';
 
 interface HistoryViewProps {
   lang: UILang;
@@ -60,17 +60,17 @@ export function HistoryView({
             <table className="w-full text-left text-xs">
               <thead className="bg-white/[0.03] text-slate-400 border-b border-white/[0.07]">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Archivo</th>
-                  <th className="px-4 py-2.5 font-medium">Preset</th>
-                  <th className="px-4 py-2.5 font-medium">Encoder</th>
-                  <th className="px-4 py-2.5 font-medium">Tamaño</th>
-                  <th className="px-4 py-2.5 font-medium">Tiempo</th>
-                  <th className="px-4 py-2.5 font-medium text-right">Acción</th>
+                  <th className="px-4 py-2.5 font-medium">{tr(lang, 'colFile')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr(lang, 'colPreset')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr(lang, 'colEncoder')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr(lang, 'colSize')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr(lang, 'colTime')}</th>
+                  <th className="px-4 py-2.5 font-medium text-right">{tr(lang, 'colAction')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
                 {summary.entries.map((e) => (
-                  <tr key={e.id} className="hover:bg-white/[0.02]">
+                  <tr key={e.id} className="mp-list-item hover:bg-white/[0.02]">
                     <td className="px-4 py-2.5 text-slate-200 max-w-[260px] truncate">
                       {e.outputName}
                     </td>

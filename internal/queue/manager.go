@@ -176,11 +176,10 @@ func (m *Manager) AddFiles(ctx context.Context, paths []string, defaultOpts pres
 // UpdateJobOptions updates conversion options and recomputes the plan for a queued/error/cancelled job.
 func (m *Manager) UpdateJobOptions(jobID string, opts presets.ConvertOptions) error {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-
 	for i := range m.jobs {
 		if m.jobs[i].ID == jobID {
 			if m.jobs[i].Status == StatusRunning {
+				m.mu.Unlock()
 				return fmt.Errorf("no se puede editar un trabajo en ejecucion")
 			}
 			m.jobs[i].Options = opts
@@ -192,10 +191,12 @@ func (m *Manager) UpdateJobOptions(jobID string, opts presets.ConvertOptions) er
 				m.jobs[i].ProgressPercent = 0
 				m.jobs[i].Error = ""
 			}
-			go m.emitState()
+			m.mu.Unlock()
+			m.emitState()
 			return nil
 		}
 	}
+	m.mu.Unlock()
 	return fmt.Errorf("trabajo no encontrado: %s", jobID)
 }
 
@@ -217,18 +218,19 @@ func (m *Manager) ApplyOptionsToQueued(opts presets.ConvertOptions) {
 // RemoveJob removes a non-running job from the queue.
 func (m *Manager) RemoveJob(jobID string) error {
 	m.mu.Lock()
-	defer m.mu.Unlock()
-
 	for i, j := range m.jobs {
 		if j.ID == jobID {
 			if j.Status == StatusRunning {
+				m.mu.Unlock()
 				return fmt.Errorf("cancela el trabajo antes de eliminarlo")
 			}
 			m.jobs = append(m.jobs[:i], m.jobs[i+1:]...)
-			go m.emitState()
+			m.mu.Unlock()
+			m.emitState()
 			return nil
 		}
 	}
+	m.mu.Unlock()
 	return nil
 }
 
